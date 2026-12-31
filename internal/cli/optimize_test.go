@@ -3,6 +3,7 @@ package cli
 import (
 	"bytes"
 	"encoding/json"
+	"io"
 	"os"
 	"path/filepath"
 	"slices"
@@ -228,5 +229,24 @@ func TestExecuteCategories_JSONSnapshot(t *testing.T) {
 `
 	if out.String() != want {
 		t.Fatalf("categories JSON contract mismatch\ngot:\n%s\nwant:\n%s", out.String(), want)
+	}
+}
+
+func TestExecuteOptimizeNamesAMissingRequiredPattern(t *testing.T) {
+	dir := t.TempDir()
+	patterns := filepath.Join(dir, "patterns.json")
+	categories := filepath.Join(dir, "categories.json")
+	for path, content := range map[string]string{
+		patterns:   `[{"name":"goal","role":"framing","prompt":"Do it."}]`,
+		categories: `[{"name":"bugfix","required_patterns":["goal","no_guessing"]}]`,
+	} {
+		if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	err := ExecuteOptimize([]string{"--category", "bugfix", "--patterns", patterns, "--categories", categories}, io.Discard)
+	if err == nil || err.Error() != "category bugfix requires unknown pattern: no_guessing" {
+		t.Fatalf("unexpected error: %v", err)
 	}
 }

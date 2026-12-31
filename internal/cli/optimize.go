@@ -4,6 +4,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"slices"
 
 	"github.com/voku/vokuprompt/internal/ast"
 	"github.com/voku/vokuprompt/internal/engine"
@@ -42,6 +43,9 @@ func ExecuteOptimize(args []string, out io.Writer) error {
 	}
 
 	trace := engine.SelectPatternsWithTrace(patterns, category)
+	if name, missing := firstMissing(category.RequiredPatterns, trace.RequiredSelected); missing {
+		return fmt.Errorf("category %s requires unknown pattern: %s", category.Name, name)
+	}
 	selected := trace.Selected
 	selectedNames := make([]string, 0, len(selected))
 	for _, pattern := range selected {
@@ -86,4 +90,13 @@ func ExecuteOptimize(args []string, out io.Writer) error {
 		ExecutionRequest:    executionRequest,
 		Explanation:         explanation,
 	})
+}
+
+func firstMissing(required, found []string) (string, bool) {
+	for _, name := range required {
+		if !slices.Contains(found, name) {
+			return name, true
+		}
+	}
+	return "", false
 }

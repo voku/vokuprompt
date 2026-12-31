@@ -1,6 +1,7 @@
 package ast
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/voku/vokuprompt/internal/engine"
@@ -119,5 +120,19 @@ func TestCompile_SectionOrderIsCanonicalRegardlessOfInputOrder(t *testing.T) {
 	const want = "Goal:\nFrame\n\nExecution:\n- Execute\n\nValidation:\n- Validate"
 	if compiled != want {
 		t.Fatalf("section order wrong\ngot:\n%s\nwant:\n%s", compiled, want)
+	}
+}
+
+func TestCompileKeepsPlaceholdersOfEqualTexts(t *testing.T) {
+	prompt, manifest := Compile([]engine.Pattern{
+		{Name: "a", Role: "constraint", Prompt: "Stay in scope.", Placeholders: []string{"SCOPE"}},
+		{Name: "b", Role: "constraint", Prompt: "Stay in scope.", Placeholders: []string{"FILES"}},
+	})
+
+	if strings.Count(prompt, "Stay in scope.") != 1 {
+		t.Errorf("text is there twice: %q", prompt)
+	}
+	if len(manifest) != 2 {
+		t.Fatalf("placeholders = %+v, want FILES and SCOPE", manifest)
 	}
 }

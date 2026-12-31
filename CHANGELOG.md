@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- `optimize` names a required pattern that `patterns.json` does not have.
+- Two patterns with the same text keep the placeholders of both.
+
 ## v1.0.0
 
 ### Added
