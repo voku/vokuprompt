@@ -19,6 +19,7 @@ func Normalize(nodes []*Node) *Node {
 		for _, node := range sectionNodes {
 			if existing, exists := dedup[node.Text]; exists {
 				existing.SourcePatterns = append(existing.SourcePatterns, node.SourcePatterns...)
+				existing.Placeholders = append(existing.Placeholders, node.Placeholders...)
 				continue
 			}
 			dedup[node.Text] = node
